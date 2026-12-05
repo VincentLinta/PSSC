@@ -1,0 +1,51 @@
+{
+  "UserConfig": {
+    "Namespaces": [
+      {
+        "Name": "sbemulatorns",
+        "Queues": [],
+        "Topics": [
+          {
+            "Name": "housing-qualified",
+            "Properties": {
+              "DefaultMessageTimeToLive": "P7D",
+              "RequiresDuplicateDetection": false
+            },
+            "Subscriptions": [
+              {
+                "Name": "allocation",
+                "Properties": {
+                  "DefaultMessageTimeToLive": "P7D",
+                  "DeadLetteringOnMessageExpiration": true,
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 5,
+                  "RequiresSession": false
+                }
+              }
+            ]
+          },
+          {
+            "Name": "housing-allocations",
+            "Properties": {
+              "DefaultMessageTimeToLive": "P7D",
+              "RequiresDuplicateDetection": false
+            },
+            "Subscriptions": [
+              {
+                "Name": "occupancy",
+                "Properties": {
+                  "DefaultMessageTimeToLive": "P7D",
+                  "DeadLetteringOnMessageExpiration": true,
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 5,
+                  "RequiresSession": false
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "Logging": { "Type": "Console" }
+  }
+}

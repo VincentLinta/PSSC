@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Housing.Events\Housing.Events.csproj" />
+  </ItemGroup>
+</Project>

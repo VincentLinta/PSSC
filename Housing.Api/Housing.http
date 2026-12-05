@@ -1,0 +1,163 @@
+@base = http://127.0.0.1:5187
+@studentToken = {{$processEnv HOUSING_STUDENT_TOKEN}}
+@adminToken = {{$processEnv HOUSING_ADMIN_TOKEN}}
+@committeeToken = {{$processEnv HOUSING_COMMITTEE_TOKEN}}
+@paymentToken = {{$processEnv HOUSING_PAYMENT_TOKEN}}
+@studentId = 10000000-0000-4000-8000-000000000001
+@roundId = 20000000-0000-4000-8000-000000000001
+@paymentId = 30000000-0000-4000-8000-000000000001
+@applicationId = {{submit.response.body.$.id}}
+@offerId = {{applicationId}}
+@startsOn = {{$datetime "YYYY-MM-DD"}}
+@endsBefore = {{$datetime "YYYY-MM-DD" 30 d}}
+@offersCloseAt = {{$datetime iso8601 1 d}}
+
+### OpenAPI
+GET {{base}}/openapi/v1.json
+
+### Submit an application (201)
+# @name submit
+POST {{base}}/housing/applications
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "roundId": "{{roundId}}",
+  "preferences": ["A", "B"],
+  "documents": ["grade-confirmation-01", "residency-and-income-01"]
+}
+
+### Read your application (200)
+GET {{base}}/housing/applications/{{applicationId}}
+Authorization: Bearer {{studentToken}}
+
+### Missing application (404)
+GET {{base}}/housing/applications/ffffffff-0000-4000-8000-000000000001
+Authorization: Bearer {{studentToken}}
+
+### Verify the dossier (200)
+PATCH {{base}}/housing/applications/{{applicationId}}/verification
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "distanceKm": 120,
+  "gradeAverage": 8.5,
+  "monthlyIncome": 2000,
+  "requiresException": true,
+  "hasSpecialCircumstances": true
+}
+
+### Confirm before committee approval (400)
+PATCH {{base}}/housing/applications/{{applicationId}}/eligibility
+Authorization: Bearer {{adminToken}}
+
+### Approve the exception (200)
+PATCH {{base}}/housing/applications/{{applicationId}}/exception
+Authorization: Bearer {{committeeToken}}
+Content-Type: application/json
+
+{ "approved": true, "reason": "The committee approved the documented exception." }
+
+### Confirm eligibility (200)
+PATCH {{base}}/housing/applications/{{applicationId}}/eligibility
+Authorization: Bearer {{adminToken}}
+
+### Calculate the score (200)
+PATCH {{base}}/housing/applications/{{applicationId}}/score
+Authorization: Bearer {{adminToken}}
+
+### Qualify and publish the candidate (200)
+PATCH {{base}}/housing/applications/{{applicationId}}/qualification
+Authorization: Bearer {{adminToken}}
+
+### Check that the allocation worker registered the candidate before starting the round
+GET {{base}}/housing/rounds/{{roundId}}/candidates
+Authorization: Bearer {{adminToken}}
+
+### Freeze candidates, rank them, and issue offers (201)
+POST {{base}}/housing/rounds/{{roundId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "startsOn": "{{startsOn}}",
+  "endsBefore": "{{endsBefore}}",
+  "offersCloseAt": "{{offersCloseAt}}",
+  "offerLifetimeMinutes": 60,
+  "requiredFee": 100,
+  "quotas": [{ "poolCode": "A", "capacity": 1 }]
+}
+
+### View your offer (200)
+GET {{base}}/housing/rounds/{{roundId}}
+Authorization: Bearer {{studentToken}}
+
+### Record the verified fee (201)
+POST {{base}}/housing/payments/{{paymentId}}
+Authorization: Bearer {{paymentToken}}
+Content-Type: application/json
+
+{
+  "roundId": "{{roundId}}",
+  "offerId": "{{offerId}}",
+  "studentId": "{{studentId}}",
+  "amount": 100
+}
+
+### Read the payment attestation (200)
+GET {{base}}/housing/payments/{{paymentId}}
+Authorization: Bearer {{paymentToken}}
+
+### Invalid JSON: duplicate properties (400)
+POST {{base}}/housing/payments/{{paymentId}}
+Authorization: Bearer {{paymentToken}}
+Content-Type: application/json
+
+{ "amount": 100, "amount": 200 }
+
+### Accept the offer (200)
+PATCH {{base}}/housing/rounds/{{roundId}}/offers/{{offerId}}/acceptance
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{ "paymentId": "{{paymentId}}" }
+
+### Finalize and publish confirmed allocations (200)
+PATCH {{base}}/housing/rounds/{{roundId}}/finalization
+Authorization: Bearer {{adminToken}}
+
+### Read the right delivered by the occupancy worker (200 once imported)
+GET {{base}}/housing/stays/{{offerId}}
+Authorization: Bearer {{adminToken}}
+
+### Record arrival (200)
+PATCH {{base}}/housing/stays/{{offerId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isTransfer": false,
+  "bedCode": "A-101-1",
+  "handoverReceiptId": "40000000-0000-4000-8000-000000000001"
+}
+
+### Transfer to a different room in the same pool (200)
+PATCH {{base}}/housing/stays/{{offerId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isTransfer": true,
+  "bedCode": "A-102-1",
+  "handoverReceiptId": "40000000-0000-4000-8000-000000000002",
+  "releaseReceiptId": "40000000-0000-4000-8000-000000000003"
+}
+
+### Alternative to accepting: decline an active offer before its deadline (200)
+PATCH {{base}}/housing/rounds/{{roundId}}/offers/{{offerId}}/decline
+Authorization: Bearer {{studentToken}}
+
+### Alternative to accepting: expire an open offer at or after its expiry (200)
+PATCH {{base}}/housing/rounds/{{roundId}}/offers/{{offerId}}/expiry
+Authorization: Bearer {{adminToken}}

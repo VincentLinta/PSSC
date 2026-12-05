@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Housing.Functional\Housing.Functional.csproj" />
+  </ItemGroup>
+</Project>

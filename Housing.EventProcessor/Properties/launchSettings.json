@@ -1,0 +1,18 @@
+{
+  "profiles": {
+    "Allocation": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "EventProcessor__Consumer": "Allocation"
+      }
+    },
+    "Occupancy": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "EventProcessor__Consumer": "Occupancy"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Housing.Messaging.Tests" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" />
+    <PackageReference Include="CloudNative.CloudEvents.SystemTextJson" />
+    <ProjectReference Include="..\Housing.Events\Housing.Events.csproj" />
+  </ItemGroup>
+</Project>

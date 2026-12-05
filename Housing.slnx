@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="Housing.Api/Housing.Api.csproj" />
+  <Project Path="Housing.Contracts/Housing.Contracts.csproj" />
+  <Project Path="Housing.Data/Housing.Data.csproj" />
+  <Project Path="Housing.Domain.Tests/Housing.Domain.Tests.csproj" />
+  <Project Path="Housing.Domain/Housing.Domain.csproj" />
+  <Project Path="Housing.EventProcessor/Housing.EventProcessor.csproj" />
+  <Project Path="Housing.Events.ServiceBus/Housing.Events.ServiceBus.csproj" />
+  <Project Path="Housing.Events/Housing.Events.csproj" />
+  <Project Path="Housing.Functional/Housing.Functional.csproj" />
+  <Project Path="Housing.Messaging.Tests/Housing.Messaging.Tests.csproj" />
+</Solution>

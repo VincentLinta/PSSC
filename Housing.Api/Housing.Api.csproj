@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>pssc-housing-api-local</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Housing.Messaging.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Azure" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <ProjectReference Include="..\Housing.Contracts\Housing.Contracts.csproj" />
+    <ProjectReference Include="..\Housing.Data\Housing.Data.csproj" />
+    <ProjectReference Include="..\Housing.Events.ServiceBus\Housing.Events.ServiceBus.csproj" />
+  </ItemGroup>
+</Project>
